@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Register - CareerPulse</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #0f0c29; color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        .bg-animated { position: fixed; inset: 0; z-index: 0; background: linear-gradient(135deg, #0f0c29, #302b63, #24243e); background-size: 400% 400%; animation: gradientShift 8s ease infinite; }
+        @keyframes gradientShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+        .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; }
+        nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 50px; backdrop-filter: blur(10px); background: rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .logo { font-size: 1.4rem; font-weight: 800; background: linear-gradient(90deg, #a78bfa, #60a5fa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .back-btn { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 0.85rem; font-weight: 500; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15); padding: 7px 16px; border-radius: 20px; transition: all 0.2s; }
+        .back-btn:hover { background: rgba(167,139,250,0.15); border-color: #a78bfa; color: #a78bfa; }
+        .login-wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+        .login-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 24px; padding: 44px 40px; width: 100%; max-width: 420px; backdrop-filter: blur(10px); animation: fadeInUp 0.5s ease; }
+        .login-icon { width: 64px; height: 64px; border-radius: 18px; background: rgba(96,165,250,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin: 0 auto 20px; }
+        .login-title { font-size: 1.5rem; font-weight: 800; text-align: center; margin-bottom: 6px; }
+        .login-sub { font-size: 0.85rem; color: rgba(255,255,255,0.45); text-align: center; margin-bottom: 32px; }
+        .field { margin-bottom: 18px; }
+        .field label { font-size: 0.8rem; color: rgba(255,255,255,0.5); display: block; margin-bottom: 7px; }
+        .field input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 13px 16px; color: #fff; font-size: 0.9rem; font-family: inherit; outline: none; transition: border-color 0.2s; }
+        .field input:focus { border-color: #2563eb; }
+        .field input::placeholder { color: rgba(255,255,255,0.25); }
+        .error-msg { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; border-radius: 10px; padding: 10px 14px; font-size: 0.83rem; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
+        .btn-login { width: 100%; padding: 14px; background: linear-gradient(135deg, #2563eb, #7c3aed); color: white; border: none; border-radius: 50px; font-size: 0.95rem; font-weight: 700; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(37,99,235,0.3); margin-top: 6px; }
+        .btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(37,99,235,0.5); }
+        .divider { text-align: center; margin-top: 24px; font-size: 0.82rem; color: rgba(255,255,255,0.35); }
+        .divider a { color: #a78bfa; text-decoration: none; }
+        .divider a:hover { text-decoration: underline; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="bg-animated"></div>
+    <div class="content">
+        <nav>
+            <a href="/" class="back-btn">← Back to Home</a>
+            <div class="logo">CareerPulse</div>
+            <div style="width:130px;"></div>
+        </nav>
+        <div class="login-wrap">
+            <div class="login-card">
+                <div class="login-icon">👤</div>
+                <div class="login-title">Create Candidate Account</div>
+                <div class="login-sub">Register to apply for jobs and track your applications</div>
+                {% if error %}
+                <div class="error-msg">⚠️ {{ error }}</div>
+                {% endif %}
+                <form method="POST">
+                    <div class="field">
+                        <label>Full Name</label>
+                        <input type="text" name="name" placeholder="e.g. John Smith" required>
+                    </div>
+                    <div class="field">
+                        <label>Email Address</label>
+                        <input type="email" name="email" placeholder="e.g. john@email.com" required>
+                    </div>
+                    <div class="field">
+                        <label>Password</label>
+                        <input type="password" name="password" placeholder="Create a password" required>
+                    </div>
+                    <button type="submit" class="btn-login">🚀 Create Account</button>
+                </form>
+                <div class="divider">Already have an account? <a href="/candidate/login">Sign in</a></div>
+                <div class="divider" style="margin-top:10px;">Are you a recruiter? <a href="/recruiter/login">Login here</a></div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

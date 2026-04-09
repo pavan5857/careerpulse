@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: careerpulse
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers=2 --timeout=120 application:application
+    envVars:
+      - key: MONGO_HOST
+        sync: false
+      - key: MONGO_USER
+        sync: false
+      - key: MONGO_PASS
+        sync: false
+      - key: MONGO_DBNAME
+        sync: false
+      - key: SECRET_KEY
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: SENDER_EMAIL
+        sync: false
+      - key: SENDER_NAME
+        sync: false
+      - key: YOUTUBE_API_KEY
+        sync: false

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerPulse – AI Resume Intelligence</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0c29;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* ── Background ── */
+        .bg-animated {
+            position: fixed; inset: 0; z-index: 0;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+        @keyframes gradientShift {
+            0%,100% { background-position: 0% 50%; }
+            50%      { background-position: 100% 50%; }
+        }
+        .particles { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .particle {
+            position: absolute; width: 4px; height: 4px;
+            background: rgba(255,255,255,0.25); border-radius: 50%;
+            animation: floatUp linear infinite;
+        }
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh); opacity: 0; }
+            10%  { opacity: 1; }
+            90%  { opacity: 1; }
+            100% { transform: translateY(-10vh); opacity: 0; }
+        }
+
+        .content { position: relative; z-index: 1; }
+
+        /* ── Navbar ── */
+        nav {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 60px;
+            backdrop-filter: blur(12px);
+            background: rgba(255,255,255,0.04);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            position: sticky; top: 0; z-index: 100;
+        }
+        .logo {
+            font-size: 1.6rem; font-weight: 800;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .nav-links { display: flex; gap: 32px; list-style: none; }
+        .nav-links a {
+            color: rgba(255,255,255,0.65); text-decoration: none;
+            font-size: 0.9rem; font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #fff; }
+        .nav-cta {
+            padding: 10px 26px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: #fff; border: none; border-radius: 50px;
+            font-size: 0.9rem; font-weight: 600; cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(124,58,237,0.35);
+        }
+        .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(124,58,237,0.55); }
+
+        /* ── Hero ── */
+        .hero {
+            text-align: center;
+            padding: 110px 20px 70px;
+        }
+        .hero-badge {
+            display: inline-block;
+            background: rgba(96,165,250,0.12);
+            border: 1px solid rgba(96,165,250,0.3);
+            color: #60a5fa; padding: 6px 18px; border-radius: 20px;
+            font-size: 0.85rem; margin-bottom: 28px;
+            animation: fadeUp 0.6s ease both;
+        }
+        .hero h1 {
+            font-size: clamp(2.6rem, 6vw, 4.8rem);
+            font-weight: 900; line-height: 1.1; margin-bottom: 22px;
+            animation: fadeUp 0.7s ease both;
+        }
+        .gradient-text {
+            background: linear-gradient(90deg, #a78bfa, #60a5fa, #34d399);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.15rem; color: rgba(255,255,255,0.58);
+            max-width: 560px; margin: 0 auto 48px; line-height: 1.75;
+            animation: fadeUp 0.8s ease both;
+        }
+        .btn-get-started {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 18px 44px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: #fff; border: none; border-radius: 50px;
+            font-size: 1.05rem; font-weight: 700; cursor: pointer;
+            box-shadow: 0 6px 32px rgba(124,58,237,0.45);
+            transition: all 0.3s;
+            animation: fadeUp 0.9s ease both;
+        }
+        .btn-get-started:hover { transform: translateY(-4px); box-shadow: 0 10px 44px rgba(124,58,237,0.65); }
+
+        /* ── Stats ── */
+        .stats {
+            display: flex; justify-content: center; gap: 70px; flex-wrap: wrap;
+            padding: 60px 20px;
+        }
+        .stat-item { text-align: center; }
+        .stat-number {
+            font-size: 2.6rem; font-weight: 800;
+            background: linear-gradient(90deg, #a78bfa, #60a5fa);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stat-label { color: rgba(255,255,255,0.45); font-size: 0.88rem; margin-top: 4px; }
+
+        /* ── Section shared ── */
+        section { padding: 80px 60px; max-width: 1100px; margin: 0 auto; }
+        .section-tag {
+            display: inline-block;
+            background: rgba(167,139,250,0.12);
+            border: 1px solid rgba(167,139,250,0.3);
+            color: #a78bfa; padding: 5px 16px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; margin-bottom: 16px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        section h2 {
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 800; margin-bottom: 14px;
+        }
+        section .sub {
+            color: rgba(255,255,255,0.5); font-size: 1rem;
+            max-width: 520px; line-height: 1.7; margin-bottom: 48px;
+        }
+
+        /* ── About ── */
+        .about-grid {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center;
+        }
+        .about-visual {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px; padding: 40px;
+            display: flex; flex-direction: column; gap: 20px;
+        }
+        .about-stat-row {
+            display: flex; align-items: center; gap: 16px;
+            background: rgba(255,255,255,0.05); border-radius: 14px; padding: 16px 20px;
+        }
+        .about-stat-icon { font-size: 1.6rem; }
+        .about-stat-text strong { display: block; font-size: 1.1rem; }
+        .about-stat-text span { color: rgba(255,255,255,0.5); font-size: 0.85rem; }
+
+        /* ── Features ── */
+        #features { background: rgba(255,255,255,0.02); border-radius: 32px; }
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 20px; padding: 28px;
+            transition: all 0.3s;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(167,139,250,0.4);
+            box-shadow: 0 16px 40px rgba(0,0,0,0.3);
+        }
+        .f-icon {
+            width: 50px; height: 50px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; margin-bottom: 16px;
+        }
+        .f-purple { background: rgba(167,139,250,0.18); }
+        .f-blue   { background: rgba(96,165,250,0.18); }
+        .f-green  { background: rgba(52,211,153,0.18); }
+        .f-orange { background: rgba(251,146,60,0.18); }
+        .f-pink   { background: rgba(244,114,182,0.18); }
+        .f-cyan   { background: rgba(34,211,238,0.18); }
+        .feature-card h3 { font-size: 1rem; margin-bottom: 8px; }
+        .feature-card p  { color: rgba(255,255,255,0.5); font-size: 0.88rem; line-height: 1.6; }
+
+        /* ── Why Choose Us ── */
+        .why-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 22px;
+        }
+        .why-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 18px; padding: 28px 24px;
+            text-align: center; transition: all 0.3s;
+        }
+        .why-card:hover { border-color: rgba(96,165,250,0.4); transform: translateY(-4px); }
+        .why-card .w-icon { font-size: 2rem; margin-bottom: 14px; }
+        .why-card h4 { font-size: 1rem; margin-bottom: 8px; }
+        .why-card p  { color: rgba(255,255,255,0.48); font-size: 0.85rem; line-height: 1.6; }
+
+        /* ── How It Works ── */
+        .how-wrapper { position: relative; }
+
+        /* SVG path animation */
+        .path-svg {
+            width: 100%; overflow: visible;
+            display: block; margin-bottom: -20px;
+        }
+        .path-track {
+            fill: none;
+            stroke: rgba(167,139,250,0.18);
+            stroke-width: 3;
+            stroke-dasharray: 8 10;
+        }
+        .path-glow {
+            fill: none;
+            stroke: url(#pathGrad);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-dasharray: 1200;
+            stroke-dashoffset: 1200;
+            animation: drawPath 6s ease forwards;
+            animation-delay: 0.4s;
+        }
+        @keyframes drawPath {
+            to { stroke-dashoffset: 0; }
+        }
+        .path-dot {
+            fill: #a78bfa;
+            filter: drop-shadow(0 0 8px currentColor);
+        }
+        @keyframes dotPulse {
+            0%,100% { r: 5; opacity: 1; }
+            50%      { r: 8; opacity: 0.6; }
+        }
+
+        .steps {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 0;
+            position: relative;
+        }
+        .step { text-align: center; padding: 0 16px; position: relative; }
+        .step-num {
+            width: 72px; height: 72px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem; font-weight: 800; margin: 0 auto 20px;
+            position: relative; z-index: 2;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,255,255,0.12);
+            transition: background 0.4s ease, box-shadow 0.4s ease, transform 0.3s ease;
+        }
+        /* lit-up states triggered by JS */
+        .step-num.lit-red    { background: linear-gradient(135deg,#ef4444,#dc2626); box-shadow: 0 0 24px rgba(239,68,68,0.7);  border-color: #ef4444; transform: scale(1.12); }
+        .step-num.lit-orange { background: linear-gradient(135deg,#f97316,#ea580c); box-shadow: 0 0 24px rgba(249,115,22,0.7);  border-color: #f97316; transform: scale(1.12); }
+        .step-num.lit-yellow { background: linear-gradient(135deg,#eab308,#ca8a04); box-shadow: 0 0 24px rgba(234,179,8,0.7);   border-color: #eab308; transform: scale(1.12); }
+        .step-num.lit-green  { background: linear-gradient(135deg,#22c55e,#16a34a); box-shadow: 0 0 24px rgba(34,197,94,0.7);   border-color: #22c55e; transform: scale(1.12); }
+        .step h4 { font-size: 0.95rem; margin-bottom: 8px; }
+        .step p  { color: rgba(255,255,255,0.48); font-size: 0.83rem; line-height: 1.6; }
+
+        @media (max-width: 768px) {
+            .steps { grid-template-columns: 1fr 1fr; gap: 32px; }
+            .path-svg { display: none; }
+        }
+
+        /* ── CTA Banner ── */
+        .cta-banner {
+            margin: 0 60px 80px;
+            background: linear-gradient(135deg, rgba(124,58,237,0.25), rgba(37,99,235,0.25));
+            border: 1px solid rgba(167,139,250,0.25);
+            border-radius: 28px; padding: 60px 40px;
+            text-align: center;
+        }
+        .cta-banner h2 { font-size: 2rem; margin-bottom: 14px; }
+        .cta-banner p  { color: rgba(255,255,255,0.55); margin-bottom: 32px; font-size: 1rem; }
+
+        /* ── Footer ── */
+        footer {
+            text-align: center; padding: 28px;
+            color: rgba(255,255,255,0.28); font-size: 0.83rem;
+            border-top: 1px solid rgba(255,255,255,0.07);
+        }
+
+        /* ── Modal ── */
+        .modal-overlay {
+            position: fixed; inset: 0; z-index: 999;
+            background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
+            display: flex; align-items: center; justify-content: center;
+            opacity: 0; pointer-events: none; transition: opacity 0.35s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: all; }
+        .modal {
+            position: relative;
+            background: linear-gradient(145deg, #1a1740, #0f0c29);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 32px; padding: 48px 40px 44px;
+            width: 94%; max-width: 780px; text-align: center;
+            transform: scale(0.88); transition: transform 0.35s cubic-bezier(.34,1.56,.64,1);
+            overflow: hidden;
+        }
+        .modal-overlay.active .modal { transform: scale(1); }
+
+        /* decorative blobs inside modal */
+        .modal::before, .modal::after {
+            content: ''; position: absolute; border-radius: 50%; pointer-events: none;
+        }
+        .modal::before {
+            width: 260px; height: 260px;
+            background: rgba(124,58,237,0.12);
+            top: -80px; left: -80px;
+        }
+        .modal::after {
+            width: 200px; height: 200px;
+            background: rgba(37,99,235,0.1);
+            bottom: -60px; right: -60px;
+        }
+
+        .modal h2 { font-size: 1.75rem; margin-bottom: 8px; position: relative; z-index: 1; }
+        .modal > p { color: rgba(255,255,255,0.48); margin-bottom: 36px; font-size: 0.95rem; position: relative; z-index: 1; }
+
+        .role-cards {
+            display: flex; gap: 20px; justify-content: center;
+            position: relative; z-index: 1;
+        }
+
+        /* slide-in keyframes */
+        @keyframes slideFromLeft {
+            from { opacity: 0; transform: translateX(-60px) scale(0.95); }
+            to   { opacity: 1; transform: translateX(0) scale(1); }
+        }
+        @keyframes slideFromRight {
+            from { opacity: 0; transform: translateX(60px) scale(0.95); }
+            to   { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        .role-card {
+            flex: 1; min-width: 200px;
+            border-radius: 22px; padding: 32px 22px 28px;
+            cursor: pointer; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+            text-decoration: none; color: #fff;
+            display: flex; flex-direction: column; align-items: center; gap: 10px;
+            opacity: 0;
+        }
+        .modal-overlay.active .role-card.recruiter {
+            animation: slideFromLeft 0.5s cubic-bezier(.34,1.56,.64,1) 0.15s forwards;
+        }
+        .modal-overlay.active .role-card.candidate {
+            animation: slideFromRight 0.5s cubic-bezier(.34,1.56,.64,1) 0.25s forwards;
+        }
+
+        /* recruiter card — purple tint */
+        .role-card.recruiter {
+            background: linear-gradient(145deg, rgba(124,58,237,0.18), rgba(124,58,237,0.06));
+            border: 2px solid rgba(124,58,237,0.35);
+        }
+        .role-card.recruiter:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: #a78bfa;
+            box-shadow: 0 16px 40px rgba(124,58,237,0.4);
+        }
+
+        /* candidate card — blue tint */
+        .role-card.candidate {
+            background: linear-gradient(145deg, rgba(37,99,235,0.18), rgba(37,99,235,0.06));
+            border: 2px solid rgba(37,99,235,0.35);
+        }
+        .role-card.candidate:hover {
+            transform: translateY(-6px) scale(1.02);
+            border-color: #60a5fa;
+            box-shadow: 0 16px 40px rgba(37,99,235,0.4);
+        }
+
+        .role-card .r-icon { font-size: 2.8rem; margin-bottom: 4px; }
+        .role-card strong  { font-size: 1.15rem; font-weight: 700; }
+        .role-card .r-sub  { color: rgba(255,255,255,0.45); font-size: 0.8rem; margin-bottom: 16px; }
+        .role-card .r-features {
+            list-style: none; width: 100%; text-align: left;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .role-card .r-features li {
+            font-size: 0.8rem; color: rgba(255,255,255,0.6);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .role-card .r-features li::before {
+            content: '✓'; font-size: 0.75rem; font-weight: 700;
+            width: 18px; height: 18px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .role-card.recruiter .r-features li::before { background: rgba(167,139,250,0.25); color: #a78bfa; }
+        .role-card.candidate .r-features li::before { background: rgba(96,165,250,0.25);  color: #60a5fa; }
+
+        .role-card .r-btn {
+            margin-top: 18px; width: 100%;
+            padding: 11px 0; border-radius: 50px; border: none;
+            font-size: 0.88rem; font-weight: 700; cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .role-card.recruiter .r-btn { background: linear-gradient(135deg,#7c3aed,#6d28d9); color:#fff; }
+        .role-card.candidate .r-btn { background: linear-gradient(135deg,#2563eb,#1d4ed8); color:#fff; }
+        .role-card .r-btn:hover { opacity: 0.88; }
+
+        .modal-close {
+            position: absolute; top: 16px; right: 20px; z-index: 2;
+            background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.5); width: 32px; height: 32px;
+            border-radius: 50%; font-size: 1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.15); color: #fff; }
+
+        @media (max-width: 560px) {
+            .role-cards { flex-direction: column; }
+            .modal { padding: 40px 24px 36px; }
+        }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            nav { padding: 16px 24px; }
+            .nav-links { display: none; }
+            section { padding: 60px 24px; }
+            .about-grid { grid-template-columns: 1fr; }
+            .steps::before { display: none; }
+            .cta-banner { margin: 0 24px 60px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animated"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="content">
+
+        <!-- Navbar -->
+        <nav>
+            <div class="logo">CareerPulse</div>
+            <ul class="nav-links">
+                <li><a href="#about">About</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#why">Why Us</a></li>
+                <li><a href="#how">How It Works</a></li>
+            </ul>
+            <button class="nav-cta" onclick="openModal()">Get Started</button>
+        </nav>
+
+        <!-- Hero -->
+        <section class="hero" style="max-width:100%; padding:110px 20px 70px;">
+            <div class="hero-badge">🚀 Next-Gen Resume Intelligence</div>
+            <h1>
+                Hire Smarter.<br>
+                <span class="gradient-text">Grow Faster.</span>
+            </h1>
+            <p>A Dual-Interface NLP Ecosystem for Semantic Candidate Ranking and Automated Upskilling</p>
+            <button class="btn-get-started" onclick="openModal()">
+                ✨ Get Started — It's Free
+            </button>
+        </section>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-number" data-target="98">0</div>
+                <div class="stat-label">% Match Accuracy</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="10">0</div>
+                <div class="stat-label">× Faster Screening</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="500">0</div>
+                <div class="stat-label">+ Skills Tracked</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" data-target="200">0</div>
+                <div class="stat-label">+ Course Recommendations</div>
+            </div>
+        </div>
+
+        <!-- About -->
+        <section id="about">
+            <div class="section-tag">About Us</div>
+            <h2>What is <span class="gradient-text">CareerPulse?</span></h2>
+            <p class="sub">CareerPulse is an AI-driven platform that bridges the gap between recruiters and candidates — making hiring smarter and career growth faster.</p>
+            <div class="about-grid">
+                <div>
+                    <p style="color:rgba(255,255,255,0.6); line-height:1.8; margin-bottom:20px;">
+                        We built CareerPulse to solve two real problems: recruiters spending hours manually screening resumes, and candidates not knowing which skills to develop to land their dream job.
+                    </p>
+                    <p style="color:rgba(255,255,255,0.6); line-height:1.8;">
+                        Using state-of-the-art Sentence-BERT embeddings and semantic similarity, our platform understands resumes the way humans do — not just keyword matching, but true contextual understanding.
+                    </p>
+                </div>
+                <div class="about-visual">
+                    <div class="about-stat-row">
+                        <div class="about-stat-icon">🧠</div>
+                        <div class="about-stat-text">
+                            <strong>Semantic AI Matching</strong>
+                            <span>Sentence-BERT powered deep understanding</span>
+                        </div>
+                    </div>
+                    <div class="about-stat-row">
+                        <div class="about-stat-icon">⚡</div>
+                        <div class="about-stat-text">
+                            <strong>Instant Results</strong>
+                            <span>Rank 100 resumes in under 60 seconds</span>
+                        </div>
+                    </div>
+                    <div class="about-stat-row">
+                        <div class="about-stat-icon">🎯</div>
+                        <div class="about-stat-text">
+                            <strong>Personalized Paths</strong>
+                            <span>Custom learning roadmaps per candidate</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features -->
+        <section id="features" style="max-width:100%; border-radius:32px; background:rgba(255,255,255,0.02);">
+            <div style="max-width:1100px; margin:0 auto;">
+                <div class="section-tag">Features</div>
+                <h2>Everything You <span class="gradient-text">Need</span></h2>
+                <p class="sub">Powerful tools for both recruiters and candidates, all in one platform.</p>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="f-icon f-purple">🧠</div>
+                        <h3>AI Semantic Matching</h3>
+                        <p>Deep contextual understanding of resumes using transformer models — far beyond keyword search.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="f-icon f-blue">📊</div>
+                        <h3>Instant Candidate Ranking</h3>
+                        <p>Max-heap priority queue ranks all applicants by fit score the moment resumes are uploaded.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="f-icon f-green">🎯</div>
+                        <h3>Skill Gap Analysis</h3>
+                        <p>Identifies exactly which skills a candidate is missing compared to the job requirements.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="f-icon f-orange">📚</div>
+                        <h3>Learning Path Generator</h3>
+                        <p>Curated YouTube & Coursera recommendations tailored to each candidate's missing skills.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="f-icon f-pink">📄</div>
+                        <h3>Multi-Format Support</h3>
+                        <p>Accepts PDF and DOCX resumes. Batch upload dozens of files at once for recruiters.</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="f-icon f-cyan">🏆</div>
+                        <h3>Live Rank Visibility</h3>
+                        <p>Candidates see their exact rank among all applicants and their match percentage in real time.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Why Choose Us -->
+        <section id="why">
+            <div class="section-tag">Why Choose Us</div>
+            <h2>Why <span class="gradient-text">CareerPulse?</span></h2>
+            <p class="sub">We're not just another job board. We're an intelligent career ecosystem.</p>
+            <div class="why-grid">
+                <div class="why-card">
+                    <div class="w-icon">🚀</div>
+                    <h4>10× Faster Hiring</h4>
+                    <p>Eliminate manual resume screening. Let AI do the heavy lifting in seconds.</p>
+                </div>
+                <div class="why-card">
+                    <div class="w-icon">🎓</div>
+                    <h4>Grow Your Career</h4>
+                    <p>Candidates get a clear roadmap of what to learn to become the perfect fit.</p>
+                </div>
+                <div class="why-card">
+                    <div class="w-icon">🔍</div>
+                    <h4>No Bias, Pure Merit</h4>
+                    <p>AI evaluates skills and experience objectively — no unconscious bias.</p>
+                </div>
+                <div class="why-card">
+                    <div class="w-icon">💡</div>
+                    <h4>Actionable Insights</h4>
+                    <p>Both recruiters and candidates get clear, data-driven insights they can act on immediately.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section id="how">
+            <div class="section-tag">How It Works</div>
+            <h2>Simple. Smart. <span class="gradient-text">Powerful.</span></h2>
+            <p class="sub">Get up and running in minutes — whether you're hiring or job hunting.</p>
+
+            <div class="how-wrapper">
+                <!-- Animated SVG path connecting the steps -->
+                <svg class="path-svg" viewBox="0 0 1000 120" preserveAspectRatio="none" height="120">
+                    <defs>
+                        <linearGradient id="pathGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%"   stop-color="#ef4444"/>
+                            <stop offset="33%"  stop-color="#f97316"/>
+                            <stop offset="66%"  stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#22c55e"/>
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+                    <!-- Wavy dashed background track -->
+                    <path class="path-track"
+                        d="M 125 60 C 200 20, 250 100, 375 60 C 450 20, 550 100, 625 60 C 700 20, 750 100, 875 60"/>
+                    <!-- Animated glowing path -->
+                    <path class="path-glow"
+                        d="M 125 60 C 200 20, 250 100, 375 60 C 450 20, 550 100, 625 60 C 700 20, 750 100, 875 60"/>
+                    <!-- Moving dot along path -->
+                    <circle cx="0" cy="0" r="7" filter="url(#glow)">
+                        <animate attributeName="fill" values="#ef4444;#f97316;#eab308;#22c55e" dur="8s" repeatCount="indefinite"/>
+                        <animateMotion dur="8s" repeatCount="indefinite" begin="0.4s"
+                            path="M 125 60 C 200 20, 250 100, 375 60 C 450 20, 550 100, 625 60 C 700 20, 750 100, 875 60"/>
+                    </circle>
+                    <!-- Step anchor dots: dim until dot arrives -->
+                    <circle id="dot1" cx="125" cy="60" r="8" fill="rgba(255,255,255,0.15)" filter="url(#glow)" style="transition:fill 0.4s"/>
+                    <circle id="dot2" cx="375" cy="60" r="8" fill="rgba(255,255,255,0.15)" filter="url(#glow)" style="transition:fill 0.4s"/>
+                    <circle id="dot3" cx="625" cy="60" r="8" fill="rgba(255,255,255,0.15)" filter="url(#glow)" style="transition:fill 0.4s"/>
+                    <circle id="dot4" cx="875" cy="60" r="8" fill="rgba(255,255,255,0.15)" filter="url(#glow)" style="transition:fill 0.4s"/>
+                </svg>
+
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-num">1</div>
+                        <h4>Choose Your Role</h4>
+                        <p>Sign in as a Recruiter or Candidate to access your personalized dashboard.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">2</div>
+                        <h4>Upload Documents</h4>
+                        <p>Recruiters upload a job description + resumes. Candidates upload their resume.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">3</div>
+                        <h4>AI Analyzes</h4>
+                        <p>Our Sentence-BERT model computes semantic similarity and extracts skills instantly.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-num">4</div>
+                        <h4>Get Results</h4>
+                        <p>Recruiters see ranked candidates. Candidates see their score, rank & learning path.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Banner -->
+        <div class="cta-banner">
+            <h2>Ready to Transform Your <span class="gradient-text">Hiring & Career?</span></h2>
+            <p>Join thousands of recruiters and candidates already using CareerPulse.</p>
+            <button class="btn-get-started" onclick="openModal()">✨ Get Started Now</button>
+        </div>
+
+        <footer>© 2024 CareerPulse · AI-Based Resume Evaluation & Career Intelligence</footer>
+    </div>
+
+    <!-- Role Selection Modal -->
+    <div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+        <div class="modal">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <div style="font-size:2.4rem; margin-bottom:12px; position:relative; z-index:1;">👋</div>
+            <h2>Welcome to <span class="gradient-text">CareerPulse</span></h2>
+            <p>Tell us who you are — we'll take you to the right place.</p>
+
+            <div class="role-cards">
+                <!-- Recruiter slides from LEFT -->
+                <a href="/recruiter/login" class="role-card recruiter">
+                    <div class="r-icon">🏢</div>
+                    <strong>Recruiter</strong>
+                    <div class="r-sub">I want to hire smarter</div>
+                    <ul class="r-features">
+                        <li>Upload & rank resumes instantly</li>
+                        <li>AI-powered candidate scoring</li>
+                        <li>Batch process multiple files</li>
+                        <li>Skills gap overview per applicant</li>
+                    </ul>
+                    <div class="r-btn">Go to Recruiter →</div>
+                </a>
+
+                <!-- Candidate slides from RIGHT -->
+                <a href="/candidate/login" class="role-card candidate">
+                    <div class="r-icon">🎓</div>
+                    <strong>Candidate</strong>
+                    <div class="r-sub">I want to grow my career</div>
+                    <ul class="r-features">
+                        <li>See your resume match score</li>
+                        <li>Know your rank among applicants</li>
+                        <li>Identify missing skills</li>
+                        <li>Get personalized learning paths</li>
+                    </ul>
+                    <div class="r-btn">Go to Candidate →</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Particles
+        const container = document.getElementById('particles');
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.cssText = `left:${Math.random()*100}%;width:${Math.random()*3+2}px;height:${Math.random()*3+2}px;animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s;`;
+            container.appendChild(p);
+        }
+
+        // Stat counters
+        document.querySelectorAll('.stat-number').forEach(el => {
+            const target = +el.dataset.target;
+            let current = 0;
+            const step = target / 60;
+            const timer = setInterval(() => {
+                current = Math.min(current + step, target);
+                el.textContent = Math.floor(current);
+                if (current >= target) clearInterval(timer);
+            }, 25);
+        });
+
+        // Modal
+        function openModal() {
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        function handleOverlayClick(e) {
+            if (e.target === document.getElementById('modalOverlay')) closeModal();
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+        // How It Works — light up each stage as dot passes
+        const stages = [
+            { pct: 0,    dotId: 'dot1', numIdx: 0, cls: 'lit-red',    color: '#ef4444' },
+            { pct: 0.33, dotId: 'dot2', numIdx: 1, cls: 'lit-orange', color: '#f97316' },
+            { pct: 0.66, dotId: 'dot3', numIdx: 2, cls: 'lit-yellow', color: '#eab308' },
+            { pct: 1.0,  dotId: 'dot4', numIdx: 3, cls: 'lit-green',  color: '#22c55e' },
+        ];
+        const stepNums = document.querySelectorAll('.step-num');
+        const DURATION = 8000; // ms — must match SVG animateMotion dur
+        let triggered = [false, false, false, false];
+
+        function resetStages() {
+            triggered = [false, false, false, false];
+            stepNums.forEach(n => n.className = 'step-num');
+            stages.forEach(s => { const d = document.getElementById(s.dotId); if(d) d.setAttribute('fill','rgba(255,255,255,0.15)'); });
+        }
+
+        function runStageLoop() {
+            resetStages();
+            const start = performance.now();
+            function tick(now) {
+                const pct = Math.min((now - start) / DURATION, 1);
+                stages.forEach((s, i) => {
+                    if (!triggered[i] && pct >= s.pct) {
+                        triggered[i] = true;
+                        // light up step number
+                        stepNums[s.numIdx].classList.add(s.cls);
+                        // light up SVG anchor dot
+                        const d = document.getElementById(s.dotId);
+                        if (d) d.setAttribute('fill', s.color);
+                    }
+                });
+                if (pct < 1) requestAnimationFrame(tick);
+                else setTimeout(runStageLoop, 200); // restart loop
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // start after SVG animation delay (0.4s)
+        setTimeout(runStageLoop, 400);
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelector(a.getAttribute('href'))?.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+    </script>
+</body>
+</html>

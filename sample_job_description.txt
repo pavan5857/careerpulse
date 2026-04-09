@@ -1,0 +1,35 @@
+Software Developer - Full Stack Position
+
+We are seeking a talented Full Stack Developer to join our dynamic team. The ideal candidate will have experience in both front-end and back-end development.
+
+Required Skills:
+- Python programming (3+ years)
+- JavaScript and React.js
+- SQL database management
+- Git version control
+- HTML and CSS
+- RESTful API development
+- AWS cloud services
+- Agile development methodology
+
+Preferred Skills:
+- Machine Learning experience
+- Docker containerization
+- Node.js backend development
+- Data Science background
+- Project Management experience
+
+Responsibilities:
+- Develop and maintain web applications
+- Collaborate with cross-functional teams
+- Write clean, maintainable code
+- Participate in code reviews
+- Deploy applications to AWS cloud
+- Work in Agile/Scrum environment
+
+Requirements:
+- Bachelor's degree in Computer Science or related field
+- 3+ years of software development experience
+- Strong problem-solving skills
+- Excellent communication skills
+- Experience with modern development tools and practices

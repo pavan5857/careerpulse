@@ -1,0 +1,8 @@
+.env
+uploads/
+__pycache__/
+*.pyc
+*.pyo
+.sfdx/
+app_output.txt
+*.code-workspace
