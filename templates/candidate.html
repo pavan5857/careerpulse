@@ -649,7 +649,15 @@
                     <div class="jobs-grid">
                     {% for job in active_jobs %}
                     <div class="job-card" id="jcard-{{ job._id }}"
-                         onclick="selectJob('{{ job._id }}', '{{ job.title|e }}', '{{ job.company|e }}', '{{ job.location|e }}', '{{ job.job_type|e }}', '{{ job.experience|e }}', '{{ job.salary|e }}', {{ job.description|tojson }})"
+                         data-id="{{ job._id }}"
+                         data-title="{{ job.title|e }}"
+                         data-company="{{ job.company|e }}"
+                         data-location="{{ job.location|e }}"
+                         data-type="{{ job.job_type|e }}"
+                         data-exp="{{ job.experience|e }}"
+                         data-salary="{{ job.salary|e }}"
+                         data-desc="{{ job.description|e }}"
+                         onclick="selectJob(this)"
                     >
                         <div class="job-card-check">✓</div>
                         <div class="job-card-title">{{ job.title }}</div>
@@ -919,24 +927,23 @@
         let testFile = null;
         let selectedJobId = '';
 
-        function selectJob(id, title, company, location, type, exp, salary, desc) {
-            // deselect previous
+        function selectJob(card) {
             document.querySelectorAll('.job-card').forEach(c => c.classList.remove('selected'));
-            document.getElementById('jcard-' + id).classList.add('selected');
-            selectedJobId = id;
+            card.classList.add('selected');
+            selectedJobId = card.dataset.id;
 
-            // populate detail panel
-            document.getElementById('jdTitle').textContent = title;
-            document.getElementById('jdCompany').textContent = [company, location].filter(Boolean).join(' · ');
+            document.getElementById('jdTitle').textContent = card.dataset.title;
+            document.getElementById('jdCompany').textContent =
+                [card.dataset.company, card.dataset.location].filter(Boolean).join(' · ');
 
             const badges = [];
-            if (type)   badges.push(type);
-            if (exp)    badges.push('🕐 ' + exp);
-            if (salary) badges.push('💰 ' + salary);
-            document.getElementById('jdBadges').innerHTML = badges.map(b =>
-                `<span class="job-detail-badge">${b}</span>`).join('');
+            if (card.dataset.type)   badges.push(card.dataset.type);
+            if (card.dataset.exp)    badges.push('🕐 ' + card.dataset.exp);
+            if (card.dataset.salary) badges.push('💰 ' + card.dataset.salary);
+            document.getElementById('jdBadges').innerHTML =
+                badges.map(b => `<span class="job-detail-badge">${b}</span>`).join('');
 
-            document.getElementById('jdDesc').textContent = desc || 'No description provided.';
+            document.getElementById('jdDesc').textContent = card.dataset.desc || 'No description provided.';
             document.getElementById('jobDetailPanel').classList.add('visible');
         }
 
