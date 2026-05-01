@@ -3,7 +3,7 @@ services:
     name: careerpulse
     runtime: python
     buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn --workers=2 --timeout=120 application:application
+    startCommand: gunicorn --workers=1 --timeout=300 --preload application:application
     envVars:
       - key: MONGO_HOST
         sync: false
