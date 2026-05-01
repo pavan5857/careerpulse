@@ -1,1 +1,1 @@
-web: gunicorn --workers=2 --timeout=120 application:application
+web: gunicorn --workers=1 --timeout=300 --preload application:application

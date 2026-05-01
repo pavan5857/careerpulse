@@ -14,9 +14,12 @@ STOP_WORDS = {
     'had','it','this','that','these','those','we','our','your'
 }
 
+# Load once at module level — shared across all requests and workers (via --preload)
+_MODEL = SentenceTransformer('all-MiniLM-L6-v2')
+
 class ResumeProcessor:
     def __init__(self):
-        self.model = SentenceTransformer('all-MiniLM-L6-v2')  # 384-dim embeddings
+        self.model = _MODEL  # reuse the already-loaded model, no re-download
         self.candidates = []
 
     def _normalize(self, text):
