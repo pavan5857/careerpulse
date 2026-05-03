@@ -420,35 +420,129 @@
     <div class="bg-animated"></div>
     <div class="content">
         <nav>
-            <a href="/" class="back-btn">← Back to Home</a>
+            <a href="/" class="back-btn">← Home</a>
             <div class="logo">CareerPulse</div>
-            <div style="display:flex;align-items:center;gap:12px;">
-                <span style="font-size:0.82rem;color:rgba(255,255,255,0.45);">🏢 {{ company }} · {{ recruiter_email }}</span>
-                <a href="/post_job" style="display:flex;align-items:center;gap:6px;color:#fff;text-decoration:none;font-size:0.85rem;font-weight:600;background:linear-gradient(135deg,#7c3aed,#2563eb);padding:7px 16px;border-radius:20px;transition:all 0.2s;">+ Post Job</a>
-                <a href="/recruiter/logout" style="display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.85rem;font-weight:500;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);padding:7px 16px;border-radius:20px;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.25)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">🚪 Logout</a>
-            </div>
+            <a href="/recruiter/logout" style="display:flex;align-items:center;gap:6px;color:rgba(255,255,255,0.7);text-decoration:none;font-size:0.85rem;font-weight:500;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);padding:7px 16px;border-radius:20px;transition:all 0.2s;" onmouseover="this.style.background='rgba(239,68,68,0.25)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">🚪 Logout</a>
         </nav>
 
-        <!-- Posted Jobs -->
-        {% if jobs %}
-        <div style="max-width:1100px;margin:30px auto 0;padding:0 30px;">
-            <div style="font-size:0.85rem;font-weight:700;color:rgba(255,255,255,0.6);margin-bottom:14px;">📌 Your Posted Jobs</div>
-            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:10px;">
-                {% for job in jobs %}
-                <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 20px;min-width:220px;cursor:pointer;transition:border-color 0.2s;"
-                     onclick="loadJob('{{ job._id }}','{{ job.title }}')" id="job-{{ job._id }}"
-                     onmouseover="this.style.borderColor='rgba(167,139,250,0.4)'" onmouseout="this.style.borderColor='rgba(255,255,255,0.1)'">
-                    <div style="font-weight:700;font-size:0.9rem;">{{ job.title }}</div>
-                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:4px;">{{ job.company }} {% if job.location %}· {{ job.location }}{% endif %}</div>
-                    <div style="font-size:0.72rem;margin-top:6px;">
-                        <span style="background:{% if job.status == 'active' %}rgba(16,185,129,0.2){% else %}rgba(239,68,68,0.15){% endif %};border:1px solid {% if job.status == 'active' %}rgba(16,185,129,0.35){% else %}rgba(239,68,68,0.3){% endif %};color:{% if job.status == 'active' %}#6ee7b7{% else %}#fca5a5{% endif %};padding:2px 8px;border-radius:8px;">{{ job.status }}</span>
-                        {% if job.job_type %}<span style="margin-left:6px;color:rgba(255,255,255,0.35);">{{ job.job_type }}</span>{% endif %}
-                    </div>
+        <!-- ═══ RECRUITER WELCOME SECTION ═══ -->
+        <div id="welcomeSection" style="max-width:900px;margin:0 auto;padding:60px 30px 40px;text-align:center;">
+
+            <!-- Avatar + greeting -->
+            <div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#2563eb);display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:900;color:#fff;margin:0 auto 20px;box-shadow:0 0 30px rgba(124,58,237,0.4);">{{ recruiter_name[0].upper() }}</div>
+            <div style="font-size:0.85rem;color:rgba(255,255,255,0.45);margin-bottom:6px;">Welcome back,</div>
+            <h1 style="font-size:2rem;font-weight:900;margin-bottom:6px;">{{ recruiter_name }}</h1>
+            <div style="font-size:0.9rem;color:rgba(255,255,255,0.45);margin-bottom:40px;">🏢 {{ company }} &nbsp;·&nbsp; ✉️ {{ recruiter_email }}</div>
+
+            <!-- Stats row -->
+            <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:48px;">
+                <div style="background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);border-radius:18px;padding:20px 32px;min-width:140px;">
+                    <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#a78bfa,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ stats.total_jobs }}</div>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.45);margin-top:4px;">Jobs Posted</div>
                 </div>
-                {% endfor %}
+                <div style="background:rgba(37,99,235,0.15);border:1px solid rgba(37,99,235,0.3);border-radius:18px;padding:20px 32px;min-width:140px;">
+                    <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ stats.total_candidates }}</div>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.45);margin-top:4px;">Total Applicants</div>
+                </div>
+                <div style="background:rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.3);border-radius:18px;padding:20px 32px;min-width:140px;">
+                    <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#34d399,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ stats.shortlisted }}</div>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.45);margin-top:4px;">Shortlisted</div>
+                </div>
+                <div style="background:rgba(251,146,60,0.12);border:1px solid rgba(251,146,60,0.3);border-radius:18px;padding:20px 32px;min-width:140px;">
+                    <div style="font-size:2rem;font-weight:900;background:linear-gradient(135deg,#fb923c,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">{{ stats.active_jobs }}</div>
+                    <div style="font-size:0.75rem;color:rgba(255,255,255,0.45);margin-top:4px;">Active Jobs</div>
+                </div>
             </div>
+
+            <!-- What you can do -->
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:48px;text-align:left;">
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:22px;">
+                    <div style="font-size:1.6rem;margin-bottom:10px;">📋</div>
+                    <div style="font-weight:700;margin-bottom:6px;">Post Job Descriptions</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.45);line-height:1.6;">Define the role, required skills, salary range, and experience level to attract the right candidates.</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:22px;">
+                    <div style="font-size:1.6rem;margin-bottom:10px;">🤖</div>
+                    <div style="font-weight:700;margin-bottom:6px;">AI-Powered Ranking</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.45);line-height:1.6;">Upload resumes in bulk — our Sentence-BERT model scores and ranks every candidate by match percentage.</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:22px;">
+                    <div style="font-size:1.6rem;margin-bottom:10px;">📊</div>
+                    <div style="font-weight:700;margin-bottom:6px;">Skill Gap Insights</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.45);line-height:1.6;">See exactly which skills each candidate has and what they're missing — all in one visual dashboard.</div>
+                </div>
+                <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:22px;">
+                    <div style="font-size:1.6rem;margin-bottom:10px;">✉️</div>
+                    <div style="font-weight:700;margin-bottom:6px;">Auto Email Notifications</div>
+                    <div style="font-size:0.8rem;color:rgba(255,255,255,0.45);line-height:1.6;">Candidates are automatically notified of their shortlist status with their score and rank via email.</div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <button onclick="showPostJobSection()" style="padding:16px 48px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border:none;border-radius:50px;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 6px 30px rgba(124,58,237,0.45);transition:all 0.3s;" onmouseover="this.style.transform='translateY(-3px)';this.style.boxShadow='0 12px 40px rgba(124,58,237,0.6)'" onmouseout="this.style.transform='';this.style.boxShadow='0 6px 30px rgba(124,58,237,0.45)'">
+                🚀 Post a Job
+            </button>
+
+            <!-- Posted Jobs list -->
+            {% if jobs %}
+            <div style="margin-top:48px;text-align:left;">
+                <div style="font-size:0.85rem;font-weight:700;color:rgba(255,255,255,0.5);margin-bottom:14px;">📌 Your Posted Jobs</div>
+                <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                    {% for job in jobs %}
+                    <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 20px;min-width:240px;max-width:320px;transition:border-color 0.2s;" id="job-{{ job._id }}">
+                        <div style="font-weight:700;font-size:0.9rem;">{{ job.title }}</div>
+                        <div style="font-size:0.75rem;color:rgba(255,255,255,0.4);margin-top:4px;">{{ job.company }}{% if job.location %} · {{ job.location }}{% endif %}</div>
+                        <div style="font-size:0.72rem;margin-top:8px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span id="status-badge-{{ job._id }}" style="background:{% if job.status == 'active' %}rgba(16,185,129,0.2){% else %}rgba(239,68,68,0.15){% endif %};border:1px solid {% if job.status == 'active' %}rgba(16,185,129,0.35){% else %}rgba(239,68,68,0.3){% endif %};color:{% if job.status == 'active' %}#6ee7b7{% else %}#fca5a5{% endif %};padding:2px 8px;border-radius:8px;">{{ job.status }}</span>
+                            {% if job.job_type %}<span style="color:rgba(255,255,255,0.35);">{{ job.job_type }}</span>{% endif %}
+                        </div>
+                        <div style="display:flex;gap:8px;margin-top:12px;">
+                            <button onclick="loadJob('{{ job._id }}','{{ job.title }}')" style="flex:1;padding:6px 10px;background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.35);color:#c4b5fd;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.2s;" onmouseover="this.style.background='rgba(124,58,237,0.35)'" onmouseout="this.style.background='rgba(124,58,237,0.2)'">👥 View Candidates</button>
+                            <button onclick="toggleJobStatus('{{ job._id }}','{{ job.status }}')" id="toggle-btn-{{ job._id }}" style="flex:1;padding:6px 10px;background:{% if job.status == 'active' %}rgba(239,68,68,0.15){% else %}rgba(16,185,129,0.15){% endif %};border:1px solid {% if job.status == 'active' %}rgba(239,68,68,0.3){% else %}rgba(16,185,129,0.3){% endif %};color:{% if job.status == 'active' %}#fca5a5{% else %}#6ee7b7{% endif %};border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;transition:all 0.2s;">{% if job.status == 'active' %}⏸ Deactivate{% else %}▶ Activate{% endif %}</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
         </div>
-        {% endif %}
+
+        <!-- ═══ CANDIDATES VIEW (shown when a job is selected) ═══ -->
+        <div id="candidatesSection" style="display:none;max-width:1100px;margin:0 auto;padding:20px 30px 60px;">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:28px;">
+                <button onclick="showWelcome()" style="padding:8px 18px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);color:rgba(255,255,255,0.7);border-radius:20px;font-size:0.85rem;cursor:pointer;">&#8592; Back to Dashboard</button>
+                <div>
+                    <h2 id="candidatesJobTitle" style="font-size:1.2rem;font-weight:800;"></h2>
+                    <div id="candidatesJobMeta" style="font-size:0.8rem;color:rgba(255,255,255,0.4);margin-top:2px;"></div>
+                </div>
+                <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+                    <span class="count-badge" id="countBadge">0 candidates</span>
+                    <button class="btn btn-outline" onclick="reloadCandidates()" style="padding:8px 18px;font-size:0.82rem;">↻ Refresh</button>
+                </div>
+            </div>
+
+            <div class="threshold-banner">
+                <span class="thr-icon">🎯</span>
+                <span>Shortlist threshold: <strong>{{ threshold }}%</strong> — candidates scoring at or above this are shortlisted.</span>
+            </div>
+
+            <div class="section-divider">
+                <span class="divider-label label-shortlisted">✅ Shortlisted (≥{{ threshold }}%)</span>
+                <div class="divider-line"></div>
+                <span id="shortlistedCount" style="font-size:0.8rem;color:rgba(255,255,255,0.4);">0 candidate(s)</span>
+            </div>
+            <div class="candidates-grid" id="shortlistedList"></div>
+
+            <div class="section-divider" style="margin-top:32px;">
+                <span class="divider-label label-rejected">⚠️ Rejected (&lt;{{ threshold }}%)</span>
+                <div class="divider-line"></div>
+                <span id="rejectedCount" style="font-size:0.8rem;color:rgba(255,255,255,0.4);">0 candidate(s)</span>
+            </div>
+            <div class="candidates-grid" id="rejectedList"></div>
+        </div>
+
+        <!-- ═══ POST JOB SECTION (hidden until CTA clicked) ═══ -->
+        <div id="postJobSection" style="display:none;">
 
         <!-- Step Indicators -->
         <div class="steps-bar">
@@ -475,9 +569,43 @@
                     <div class="card-icon icon-purple">📋</div>
                     <div>
                         <h2>Job Description</h2>
-                        <p>Paste the role requirements to match candidates against</p>
+                        <p>Fill in the job details and requirements</p>
                     </div>
                 </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+                    <div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Job Title *</label>
+                        <input id="jobTitle" type="text" placeholder="e.g. Python Developer" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Company Name</label>
+                        <input id="jobCompany" type="text" placeholder="e.g. Acme Corp" value="{{ company }}" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Location</label>
+                        <input id="jobLocation" type="text" placeholder="e.g. Remote / New York" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Job Type</label>
+                        <select id="jobType" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;appearance:none;" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                            <option value="" style="background:#1e1b4b;">Select type</option>
+                            <option value="Full-time" style="background:#1e1b4b;">Full-time</option>
+                            <option value="Part-time" style="background:#1e1b4b;">Part-time</option>
+                            <option value="Contract" style="background:#1e1b4b;">Contract</option>
+                            <option value="Internship" style="background:#1e1b4b;">Internship</option>
+                            <option value="Freelance" style="background:#1e1b4b;">Freelance</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Experience Required</label>
+                        <input id="jobExperience" type="text" placeholder="e.g. 2-4 years" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                    </div>
+                    <div>
+                        <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Salary Range</label>
+                        <input id="jobSalary" type="text" placeholder="e.g. $80k - $100k" style="width:100%;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.15);border-radius:12px;padding:12px 14px;color:#fff;font-size:0.9rem;font-family:inherit;outline:none;" onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='rgba(255,255,255,0.15)'">
+                    </div>
+                </div>
+                <label style="font-size:0.8rem;color:rgba(255,255,255,0.5);display:block;margin-bottom:6px;">Job Description *</label>
                 <textarea id="jobDescription" placeholder="e.g. We are looking for a Python developer with experience in machine learning, REST APIs, Docker, and AWS..."></textarea>
                 <div style="margin-top: 14px; display: flex; gap: 10px; align-items: center;">
                     <button class="btn btn-primary" onclick="uploadJob()">
@@ -530,124 +658,21 @@
 
             <!-- Step 3: Rankings -->
             <div class="card" id="card3">
-                <div class="section-header">
-                    <div style="display:flex; align-items:center; gap:14px;">
-                        <div class="card-icon icon-green">🏆</div>
-                        <div>
-                            <h2>Ranked Candidates</h2>
-                            <p style="font-size:0.8rem; color:rgba(255,255,255,0.5); margin-top:2px;">Sorted by AI match score</p>
-                        </div>
-                    </div>
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <span class="count-badge" id="countBadge">0 candidates</span>
-                        <button class="btn btn-outline" onclick="refreshCandidates()" style="padding:8px 18px; font-size:0.82rem;">↻ Refresh</button>
+                <div class="card-header">
+                    <div class="card-icon icon-green">🏆</div>
+                    <div>
+                        <h2>Resumes Processed!</h2>
+                        <p style="font-size:0.8rem;color:rgba(255,255,255,0.5);margin-top:2px;">Go back to the dashboard to view ranked candidates</p>
                     </div>
                 </div>
-
-                <div class="threshold-banner">
-                    <span class="thr-icon">🎯</span>
-                    <span>Shortlist threshold: <strong>{{ threshold }}%</strong> — candidates scoring at or above this are shortlisted for review.</span>
-                </div>
-
-                <!-- Shortlisted -->
-                <div class="section-divider">
-                    <span class="divider-label label-shortlisted">✅ Shortlisted (≥{{ threshold }}%)</span>
-                    <div class="divider-line"></div>
-                    <span style="font-size:0.8rem; color:rgba(255,255,255,0.4);">{{ shortlisted|length }} candidate(s)</span>
-                </div>
-                <div class="candidates-grid" id="shortlistedList">
-                    {% if shortlisted %}
-                        {% for candidate in shortlisted %}
-                        <div class="candidate-card" data-score="{{ candidate.score }}"
-                            data-name="{{ candidate.name }}"
-                            data-email="{{ candidate.email or '' }}"
-                            data-skills="{{ candidate.skills | join(',') }}"
-                            data-rank="{{ loop.index }}"
-                            data-total="{{ shortlisted|length + rejected|length }}"
-                            data-shortlisted="1"
-                            onclick="openModal(this)">
-                            <div class="candidate-top">
-                                <div class="rank-badge {{ 'rank-1' if loop.index == 1 else 'rank-2' if loop.index == 2 else 'rank-3' if loop.index == 3 else 'rank-other' }}">{{ loop.index }}</div>
-                                <div>
-                                    <div class="candidate-name">{{ candidate.name }}</div>
-                                    <div class="candidate-sub">{% if candidate.email %}✉️ {{ candidate.email }}<br>{% endif %}{{ candidate.skills|length }} skills matched</div>
-                                </div>
-                                <div class="score-ring-wrap">
-                                    <svg width="60" height="60" viewBox="0 0 60 60">
-                                        <circle class="ring-bg" cx="30" cy="30" r="25"/>
-                                        <circle class="ring-fill ring-high" cx="30" cy="30" r="25" data-score="{{ candidate.score }}"/>
-                                    </svg>
-                                    <div class="score-text">{{ "%.0f"|format(candidate.score * 100) }}%</div>
-                                </div>
-                            </div>
-                            <div class="skill-tags">
-                                {% for skill in candidate.skills[:6] %}
-                                <span class="skill-tag">{{ skill }}</span>
-                                {% endfor %}
-                                {% if candidate.skills|length > 6 %}
-                                <span class="skill-tag">+{{ candidate.skills|length - 6 }} more</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state" style="grid-column: 1/-1;">
-                            <div class="empty-icon">🔍</div>
-                            <p>No candidates scored ≥{{ threshold }}% yet.</p>
-                        </div>
-                    {% endif %}
-                </div>
-
-                <!-- Below threshold -->
-                <div class="section-divider" style="margin-top:32px;">
-                    <span class="divider-label label-rejected">⚠️ Rejected (&lt;{{ threshold }}%)</span>
-                    <div class="divider-line"></div>
-                    <span style="font-size:0.8rem; color:rgba(255,255,255,0.4);">{{ rejected|length }} candidate(s)</span>
-                </div>
-                <div class="candidates-grid" id="rejectedList">
-                    {% if rejected %}
-                        {% for candidate in rejected %}
-                        <div class="candidate-card" data-score="{{ candidate.score }}" style="opacity:0.75;"
-                            data-name="{{ candidate.name }}"
-                            data-email="{{ candidate.email or '' }}"
-                            data-skills="{{ candidate.skills | join(',') }}"
-                            data-rank="{{ shortlisted|length + loop.index }}"
-                            data-total="{{ shortlisted|length + rejected|length }}"
-                            data-shortlisted="0"
-                            onclick="openModal(this)">
-                            <div class="candidate-top">
-                                <div class="rank-badge rank-other">{{ loop.index }}</div>
-                                <div>
-                                    <div class="candidate-name">{{ candidate.name }}</div>
-                                    <div class="candidate-sub">{% if candidate.email %}✉️ {{ candidate.email }}<br>{% endif %}{{ candidate.skills|length }} skills matched</div>
-                                </div>
-                                <div class="score-ring-wrap">
-                                    <svg width="60" height="60" viewBox="0 0 60 60">
-                                        <circle class="ring-bg" cx="30" cy="30" r="25"/>
-                                        <circle class="ring-fill {% if candidate.score >= 0.4 %}ring-medium{% else %}ring-low{% endif %}" cx="30" cy="30" r="25" data-score="{{ candidate.score }}"/>
-                                    </svg>
-                                    <div class="score-text">{{ "%.0f"|format(candidate.score * 100) }}%</div>
-                                </div>
-                            </div>
-                            <div class="skill-tags">
-                                {% for skill in candidate.skills[:6] %}
-                                <span class="skill-tag">{{ skill }}</span>
-                                {% endfor %}
-                                {% if candidate.skills|length > 6 %}
-                                <span class="skill-tag">+{{ candidate.skills|length - 6 }} more</span>
-                                {% endif %}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    {% else %}
-                        <div class="empty-state" style="grid-column: 1/-1;">
-                            <div class="empty-icon">🎉</div>
-                            <p>All candidates are above the Criteria...!</p>
-                        </div>
-                    {% endif %}
+                <div style="text-align:center;padding:30px 0;">
+                    <div style="font-size:3rem;margin-bottom:16px;">🎉</div>
+                    <p style="color:rgba(255,255,255,0.6);margin-bottom:24px;">Resumes have been processed and candidates ranked successfully.</p>
+                    <button onclick="showWelcome()" style="padding:12px 32px;background:linear-gradient(135deg,#059669,#10b981);color:#fff;border:none;border-radius:50px;font-size:0.95rem;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(16,185,129,0.3);">📊 View Ranked Candidates</button>
                 </div>
             </div>
         </div>
+        </div><!-- end postJobSection -->
     </div>
 
     <!-- Candidate Detail Modal -->
@@ -664,6 +689,80 @@
     <script>
         let selectedFiles = [];
         let jobSaved = false;
+        let currentJobId = '';
+        let activeJobId = '';
+
+        function showWelcome() {
+            document.getElementById('welcomeSection').style.display = 'block';
+            document.getElementById('postJobSection').style.display = 'none';
+            document.getElementById('candidatesSection').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showPostJobSection() {
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('postJobSection').style.display = 'block';
+            document.getElementById('candidatesSection').style.display = 'none';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function loadJob(jobId, jobTitle) {
+            activeJobId = jobId;
+            document.getElementById('welcomeSection').style.display = 'none';
+            document.getElementById('postJobSection').style.display = 'none';
+            document.getElementById('candidatesSection').style.display = 'block';
+            document.getElementById('candidatesJobTitle').textContent = jobTitle;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            reloadCandidates();
+        }
+
+        function reloadCandidates() {
+            if (!activeJobId) return;
+            fetch('/job/' + activeJobId + '/candidates')
+            .then(r => r.json())
+            .then(candidates => {
+                if (candidates.error) { showToast(candidates.error, 'error'); return; }
+                const shortlisted = candidates.filter(c => c.shortlisted);
+                const rejected    = candidates.filter(c => !c.shortlisted);
+                renderJobCandidates('shortlistedList', shortlisted);
+                renderJobCandidates('rejectedList', rejected);
+                document.getElementById('shortlistedCount').textContent = shortlisted.length + ' candidate(s)';
+                document.getElementById('rejectedCount').textContent    = rejected.length    + ' candidate(s)';
+                const total = candidates.length;
+                document.getElementById('countBadge').textContent = total + ' candidate' + (total !== 1 ? 's' : '');
+            })
+            .catch(() => showToast('Failed to load candidates', 'error'));
+        }
+
+        function toggleJobStatus(jobId, currentStatus) {
+            const newStatus = currentStatus === 'active' ? 'closed' : 'active';
+            fetch('/job/' + jobId + '/status', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: newStatus })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) { showToast(data.error, 'error'); return; }
+                const badge = document.getElementById('status-badge-' + jobId);
+                const btn   = document.getElementById('toggle-btn-'   + jobId);
+                if (newStatus === 'active') {
+                    badge.style.cssText = 'background:rgba(16,185,129,0.2);border:1px solid rgba(16,185,129,0.35);color:#6ee7b7;padding:2px 8px;border-radius:8px;';
+                    badge.textContent   = 'active';
+                    btn.style.cssText   = 'flex:1;padding:6px 10px;background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;';
+                    btn.textContent     = '⏸ Deactivate';
+                    btn.onclick         = () => toggleJobStatus(jobId, 'active');
+                } else {
+                    badge.style.cssText = 'background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;padding:2px 8px;border-radius:8px;';
+                    badge.textContent   = 'closed';
+                    btn.style.cssText   = 'flex:1;padding:6px 10px;background:rgba(16,185,129,0.15);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;border-radius:8px;font-size:0.75rem;font-weight:600;cursor:pointer;';
+                    btn.textContent     = '▶ Activate';
+                    btn.onclick         = () => toggleJobStatus(jobId, 'closed');
+                }
+                showToast('Job ' + (newStatus === 'active' ? 'activated' : 'deactivated'), 'success');
+            })
+            .catch(() => showToast('Failed to update job status', 'error'));
+        }
 
         // Drag & Drop
         const dropZone = document.getElementById('dropZone');
@@ -728,23 +827,49 @@
         }
 
         function uploadJob() {
+            const title   = document.getElementById('jobTitle').value.trim();
             const jobDesc = document.getElementById('jobDescription').value.trim();
+            if (!title)   { showToast('Please enter a job title', 'error'); return; }
             if (!jobDesc) { showToast('Please enter a job description', 'error'); return; }
 
-            fetch('/upload_job', {
+            const formData = new FormData();
+            formData.append('title',       title);
+            formData.append('company',     document.getElementById('jobCompany').value.trim());
+            formData.append('location',    document.getElementById('jobLocation').value.trim());
+            formData.append('job_type',    document.getElementById('jobType').value);
+            formData.append('experience',  document.getElementById('jobExperience').value.trim());
+            formData.append('salary',      document.getElementById('jobSalary').value.trim());
+            formData.append('description', jobDesc);
+
+            const btn = document.querySelector('#card1 .btn-primary');
+            btn.disabled = true;
+            btn.innerHTML = '<span>⏳</span> Saving...';
+
+            fetch('/post_job', {
                 method: 'POST',
-                headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                body: 'job_description=' + encodeURIComponent(jobDesc)
+                headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                body: formData
             })
             .then(r => r.json())
-            .then(() => {
-                jobSaved = true;
-                document.getElementById('jobStatus').textContent = '✓ Saved';
-                document.getElementById('jobStatus').style.color = '#10b981';
-                setStep(2);
-                showToast('Job description saved!', 'success');
+            .then(data => {
+                btn.disabled = false;
+                btn.innerHTML = '<span>✓</span> Save Job Description';
+                if (data.error) {
+                    showToast(data.error, 'error');
+                } else {
+                    jobSaved = true;
+                    if (data.job_id) currentJobId = data.job_id;
+                    document.getElementById('jobStatus').textContent = '✓ Saved';
+                    document.getElementById('jobStatus').style.color = '#10b981';
+                    setStep(2);
+                    showToast('Job saved successfully!', 'success');
+                }
             })
-            .catch(() => showToast('Failed to save job description', 'error'));
+            .catch(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<span>✓</span> Save Job Description';
+                showToast('Failed to save job', 'error');
+            });
         }
 
         function uploadResumes() {
@@ -754,12 +879,11 @@
             const formData = new FormData();
             selectedFiles.forEach(f => formData.append('resumes', f));
 
-            const progressWrap = document.getElementById('progressWrap');
-            const progressFill = document.getElementById('progressFill');
+            const progressWrap  = document.getElementById('progressWrap');
+            const progressFill  = document.getElementById('progressFill');
             const progressLabel = document.getElementById('progressLabel');
             progressWrap.style.display = 'block';
 
-            // Animate progress
             let prog = 0;
             const interval = setInterval(() => {
                 prog = Math.min(prog + Math.random() * 15, 85);
@@ -780,7 +904,10 @@
                 } else {
                     showToast(`✓ Processed ${data.processed} resume(s)!`, 'success');
                     setStep(3);
-                    setTimeout(() => { progressWrap.style.display = 'none'; refreshCandidates(); }, 800);
+                    setTimeout(() => {
+                        progressWrap.style.display = 'none';
+                        if (currentJobId) loadJob(currentJobId, document.getElementById('jobTitle').value);
+                    }, 1200);
                 }
                 document.getElementById('processBtn').disabled = false;
             })
@@ -788,21 +915,6 @@
                 clearInterval(interval);
                 showToast('Error processing resumes', 'error');
                 document.getElementById('processBtn').disabled = false;
-            });
-        }
-
-        function refreshCandidates() {
-            fetch('/recruiter')
-            .then(r => r.text())
-            .then(html => {
-                const parser = new DOMParser();
-                const doc = parser.parseFromString(html, 'text/html');
-                ['shortlistedList', 'rejectedList'].forEach(id => {
-                    const el = doc.getElementById(id);
-                    if (el) document.getElementById(id).innerHTML = el.innerHTML;
-                });
-                animateRings();
-                updateCount();
             });
         }
 
@@ -838,11 +950,6 @@
             });
         }
 
-        function updateCount() {
-            const count = document.querySelectorAll('.candidate-card').length;
-            document.getElementById('countBadge').textContent = count + ' candidate' + (count !== 1 ? 's' : '');
-        }
-
         function showToast(msg, type = 'info') {
             const toast = document.getElementById('toast');
             const icons = { success: '✓', error: '✕', info: 'ℹ' };
@@ -854,28 +961,6 @@
 
         // Init
         animateRings();
-        updateCount();
-
-        function loadJob(jobId, jobTitle) {
-            // Highlight selected job
-            document.querySelectorAll('[id^="job-"]').forEach(el => el.style.borderColor = 'rgba(255,255,255,0.1)');
-            const el = document.getElementById('job-' + jobId);
-            if (el) el.style.borderColor = '#a78bfa';
-            // Load candidates for this job
-            fetch('/job/' + jobId + '/candidates')
-            .then(r => r.json())
-            .then(candidates => {
-                if (candidates.error) { showToast(candidates.error, 'error'); return; }
-                const shortlisted = candidates.filter(c => c.shortlisted);
-                const rejected    = candidates.filter(c => !c.shortlisted);
-                renderJobCandidates('shortlistedList', shortlisted);
-                renderJobCandidates('rejectedList', rejected);
-                updateCount();
-                setStep(3);
-                showToast(`Loaded candidates for: ${jobTitle}`, 'info');
-            })
-            .catch(() => showToast('Failed to load candidates', 'error'));
-        }
 
         function renderJobCandidates(listId, candidates) {
             const list = document.getElementById(listId);

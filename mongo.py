@@ -1,7 +1,7 @@
 from pymongo import MongoClient, ASCENDING, DESCENDING
-from datetime import datetime
+from datetime import datetime, timedelta
 from bson import ObjectId
-import hashlib, os
+import hashlib, os, random
 from urllib.parse import quote_plus
 from dotenv import load_dotenv
 
@@ -12,13 +12,15 @@ _client = None
 def get_db():
     global _client
     if _client is None:
-        user   = quote_plus(os.getenv('MONGO_USER', '').strip())
-        pwd    = quote_plus(os.getenv('MONGO_PASS', '').strip())
-        host   = os.getenv('MONGO_HOST', 'localhost').strip()
-        dbname = os.getenv('MONGO_DBNAME', 'careerpulse').strip()
-        uri    = f'mongodb+srv://{user}:{pwd}@{host}/{dbname}?retryWrites=true&w=majority&appName=Cluster0'
+        mongo_uri = os.getenv('MONGO_URI', '').strip()
+        if not mongo_uri:
+            user   = quote_plus(os.getenv('MONGO_USER', '').strip())
+            pwd    = quote_plus(os.getenv('MONGO_PASS', '').strip())
+            host   = os.getenv('MONGO_HOST', 'localhost').strip()
+            dbname = os.getenv('MONGO_DBNAME', 'careerpulse').strip()
+            mongo_uri = f'mongodb+srv://{user}:{pwd}@{host}/{dbname}?retryWrites=true&w=majority&appName=Cluster0'
         _client = MongoClient(
-            uri,
+            mongo_uri,
             serverSelectionTimeoutMS=10000,
             connectTimeoutMS=10000,
             socketTimeoutMS=10000,
@@ -80,6 +82,33 @@ def upsert_recruiter(email, password, name='Recruiter', company='CareerPulse'):
 
 def get_recruiter(email):
     return get_db().recruiters.find_one({'email': email})
+
+# ── Password Reset (shared for both roles) ────────────────────
+def save_otp(email, role):
+    otp = str(random.randint(100000, 999999))
+    get_db().password_resets.replace_one(
+        {'email': email, 'role': role},
+        {'email': email, 'role': role, 'otp': _hash(otp),
+         'expires_at': datetime.utcnow() + timedelta(minutes=10)},
+        upsert=True
+    )
+    return otp
+
+def verify_otp(email, role, otp):
+    rec = get_db().password_resets.find_one({'email': email, 'role': role})
+    if not rec:
+        return False
+    if rec['expires_at'] < datetime.utcnow():
+        return False
+    return rec['otp'] == _hash(otp)
+
+def reset_password(email, role, new_password):
+    collection = 'recruiters' if role == 'recruiter' else 'candidates_auth'
+    get_db()[collection].update_one(
+        {'email': email},
+        {'$set': {'password': _hash(new_password)}}
+    )
+    get_db().password_resets.delete_one({'email': email, 'role': role})
 
 # ── Candidates ────────────────────────────────────────────────
 def register_candidate(name, email, password):

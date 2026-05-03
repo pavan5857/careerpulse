@@ -12,7 +12,9 @@ from mongo import (
     get_upcoming_jobs, get_recruiter_stats, update_job_status,
     save_candidate_result, get_candidates_by_job, get_applications_by_candidate,
     register_recruiter, login_recruiter,
-    register_candidate, login_candidate
+    register_candidate, login_candidate,
+    save_otp, verify_otp, reset_password as db_reset_password,
+    get_recruiter
 )
 from resume_processor_simple import ResumeProcessor, SHORTLIST_THRESHOLD
 from learning_path import LearningPathGenerator
@@ -35,6 +37,9 @@ def get_processor(email):
     return _processors[email]
 
 learning_generator = LearningPathGenerator()
+
+# Shared processor for candidate analysis — model loaded once at startup
+_candidate_processor = ResumeProcessor()
 
 SENDGRID_API_KEY    = os.getenv('SENDGRID_API_KEY')
 SENDER_EMAIL        = os.getenv('SENDER_EMAIL', 'fromcareerpulse@gmail.com')
@@ -179,14 +184,15 @@ def recruiter_register():
         elif len(password) < 6:
             error = 'Password must be at least 6 characters'
         else:
-            try:
-                ok, err = register_recruiter(name, company, email, password)
-                if ok:
-                    return redirect(url_for('recruiter_login'))
-                error = err
-            except Exception as e:
-                print(f'Recruiter register error: {type(e).__name__}: {e}')
-                error = f'Registration failed — {str(e)}'
+            # check duplicate before sending OTP
+            from mongo import get_db as _gdb
+            if _gdb().recruiters.find_one({'email': email}):
+                error = 'Email already registered'
+            else:
+                otp = save_otp(email, 'recruiter_reg')
+                _send_otp_email(email, otp, 'recruiter', subject='✉️ Verify your CareerPulse email', heading='Verify Your Email', body='Use this OTP to verify your email and complete registration.')
+                session['pending_reg'] = {'name': name, 'company': company, 'email': email, 'password': password, 'role': 'recruiter'}
+                return redirect(url_for('verify_email', role='recruiter'))
     return render_template('recruiter_register.html', error=error)
 
 @app.route('/recruiter/logout')
@@ -237,20 +243,142 @@ def candidate_register():
         elif len(password) < 6:
             error = 'Password must be at least 6 characters'
         else:
-            try:
-                ok, err = register_candidate(name, email, password)
-                if ok:
-                    return redirect(url_for('candidate_login'))
-                error = err
-            except Exception as e:
-                print(f'Candidate register error: {type(e).__name__}: {e}')
-                error = f'Registration failed — {str(e)}'
+            from mongo import get_db as _gdb
+            if _gdb().candidates_auth.find_one({'email': email}):
+                error = 'Email already registered'
+            else:
+                otp = save_otp(email, 'candidate_reg')
+                _send_otp_email(email, otp, 'candidate', subject='✉️ Verify your CareerPulse email', heading='Verify Your Email', body='Use this OTP to verify your email and complete registration.')
+                session['pending_reg'] = {'name': name, 'email': email, 'password': password, 'role': 'candidate'}
+                return redirect(url_for('verify_email', role='candidate'))
     return render_template('candidate_register.html', error=error)
 
 @app.route('/candidate/logout')
 def candidate_logout():
     session.clear()
     return redirect(url_for('candidate_login'))
+
+# ═══════════════════════════════════════════════════════════════
+# FORGOT / RESET PASSWORD  (shared for recruiter & candidate)
+# ═══════════════════════════════════════════════════════════════
+def _send_otp_email(email, otp, role, subject=None, heading=None, body=None):
+    if not SENDGRID_API_KEY:
+        return
+    role_label = 'Recruiter' if role in ('recruiter', 'recruiter_reg') else 'Candidate'
+    subject  = subject  or '🔐 Your CareerPulse Password Reset OTP'
+    heading  = heading  or 'Password Reset OTP'
+    body     = body     or f'Use the OTP below to reset your CareerPulse password. It expires in <strong>10 minutes</strong>.'
+    html = f"""
+    <div style="font-family:'Segoe UI',sans-serif;max-width:480px;margin:0 auto;background:#0f0c29;color:#fff;border-radius:16px;overflow:hidden;">
+        <div style="background:linear-gradient(135deg,#7c3aed,#2563eb);padding:32px;text-align:center;">
+            <div style="font-size:2rem;">✉️</div>
+            <h1 style="margin:10px 0 0;font-size:1.4rem;">{heading}</h1>
+        </div>
+        <div style="padding:32px;">
+            <p>Hi <strong>{role_label}</strong>,</p>
+            <p style="color:rgba(255,255,255,0.7);margin:12px 0;">{body}</p>
+            <div style="background:rgba(124,58,237,0.2);border:1px solid rgba(124,58,237,0.4);border-radius:12px;padding:20px;text-align:center;margin:20px 0;">
+                <div style="font-size:2.4rem;font-weight:900;letter-spacing:10px;color:#a78bfa;">{otp}</div>
+            </div>
+            <p style="color:rgba(255,255,255,0.4);font-size:0.8rem;">If you did not request this, please ignore this email.</p>
+        </div>
+    </div>"""
+    try:
+        from sendgrid.helpers.mail import Mail
+        message = Mail(from_email=(SENDER_EMAIL, SENDER_NAME),
+                       to_emails=email, subject=subject, html_content=html)
+        SendGridAPIClient(SENDGRID_API_KEY).send(message)
+    except Exception as e:
+        print(f'OTP email error: {e}')
+
+@app.route('/<role>/forgot-password', methods=['GET', 'POST'])
+def forgot_password(role):
+    if role not in ('recruiter', 'candidate'):
+        return redirect(url_for('index'))
+    error, success = None, None
+    if request.method == 'POST':
+        email = request.form.get('email', '').strip().lower()
+        # check user exists
+        db = get_db()
+        collection = 'recruiters' if role == 'recruiter' else 'candidates_auth'
+        user = db[collection].find_one({'email': email})
+        if not user:
+            error = 'No account found with that email address'
+        else:
+            otp = save_otp(email, role)
+            _send_otp_email(email, otp, role)
+            session['reset_email'] = email
+            session['reset_role']  = role
+            return redirect(url_for('reset_password_page', role=role))
+    return render_template('forgot_password.html', role=role, error=error, success=success)
+
+@app.route('/<role>/reset-password', methods=['GET', 'POST'])
+def reset_password_page(role):
+    if role not in ('recruiter', 'candidate'):
+        return redirect(url_for('index'))
+    email = session.get('reset_email')
+    if not email or session.get('reset_role') != role:
+        return redirect(url_for('forgot_password', role=role))
+    error = None
+    if request.method == 'POST':
+        otp          = request.form.get('otp', '').strip()
+        new_password = request.form.get('new_password', '').strip()
+        confirm      = request.form.get('confirm_password', '').strip()
+        if len(new_password) < 6:
+            error = 'Password must be at least 6 characters'
+        elif new_password != confirm:
+            error = 'Passwords do not match'
+        elif not verify_otp(email, role, otp):
+            error = 'Invalid or expired OTP'
+        else:
+            db_reset_password(email, role, new_password)
+            session.pop('reset_email', None)
+            session.pop('reset_role', None)
+            login_url = url_for('recruiter_login') if role == 'recruiter' else url_for('candidate_login')
+            return redirect(login_url + '?reset=1')
+    return render_template('reset_password.html', role=role, email=email, error=error)
+
+@app.route('/<role>/verify-email', methods=['GET', 'POST'])
+def verify_email(role):
+    if role not in ('recruiter', 'candidate'):
+        return redirect(url_for('index'))
+    pending = session.get('pending_reg')
+    if not pending or pending.get('role') != role:
+        return redirect(url_for('recruiter_register' if role == 'recruiter' else 'candidate_register'))
+    email = pending['email']
+    error = None
+    if request.method == 'POST':
+        otp = request.form.get('otp', '').strip()
+        otp_role = role + '_reg'
+        if not verify_otp(email, otp_role, otp):
+            error = 'Invalid or expired OTP'
+        else:
+            try:
+                if role == 'recruiter':
+                    ok, err = register_recruiter(pending['name'], pending['company'], email, pending['password'])
+                else:
+                    ok, err = register_candidate(pending['name'], email, pending['password'])
+                if not ok:
+                    error = err
+                else:
+                    session.pop('pending_reg', None)
+                    login_url = url_for('recruiter_login') if role == 'recruiter' else url_for('candidate_login')
+                    return redirect(login_url + '?verified=1')
+            except Exception as e:
+                error = f'Registration failed — {str(e)}'
+    return render_template('verify_email.html', role=role, email=email, error=error)
+
+@app.route('/<role>/register/resend-otp')
+def resend_registration_otp(role):
+    if role not in ('recruiter', 'candidate'):
+        return redirect(url_for('index'))
+    pending = session.get('pending_reg')
+    if not pending or pending.get('role') != role:
+        return redirect(url_for('recruiter_register' if role == 'recruiter' else 'candidate_register'))
+    otp = save_otp(pending['email'], role + '_reg')
+    _send_otp_email(pending['email'], otp, role, subject='✉️ Verify your CareerPulse email',
+                    heading='Verify Your Email', body='Use this OTP to verify your email and complete registration.')
+    return redirect(url_for('verify_email', role=role))
 
 # ═══════════════════════════════════════════════════════════════
 # RECRUITER DASHBOARD  (fully isolated by session email)
@@ -494,8 +622,7 @@ def candidate_analysis():
         candidate_name  = session.get('name') or os.path.splitext(file.filename)[0]
         candidate_email = email
 
-        # use a shared processor (not recruiter-specific) for candidate analysis
-        processor = ResumeProcessor()
+        processor = _candidate_processor
         candidate = processor.process_resume(
             fpath, job_desc, candidate_name, candidate_email,
             sample_resume_texts=sample_texts
@@ -558,7 +685,7 @@ def test_resume():
         fpath = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
         file.save(fpath)
 
-        processor = ResumeProcessor()
+        processor = _candidate_processor
         candidate = processor.process_resume(fpath, job_desc, session.get('name', 'Candidate'))
 
         missing_skills = processor.get_missing_skills(candidate['skills'], job_desc)
@@ -576,4 +703,5 @@ def test_resume():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    port = int(os.getenv('PORT', 7860))
+    app.run(host='0.0.0.0', port=port, debug=False)

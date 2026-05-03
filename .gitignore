@@ -6,3 +6,15 @@ __pycache__/
 .sfdx/
 app_output.txt
 *.code-workspace
+*.txt
+!requirements.txt
+demo.py
+demo_simple.py
+test_app.py
+test_email.py
+test_youtube.py
+database.py
+run.bat
+render.yaml
+sample_job_description.txt
+.python-version

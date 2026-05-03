@@ -49,6 +49,12 @@
                 {% if error %}
                 <div class="error-msg">⚠️ {{ error }}</div>
                 {% endif %}
+                {% if request.args.get('reset') %}
+                <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;border-radius:10px;padding:10px 14px;font-size:0.83rem;margin-bottom:18px;">✅ Password reset successfully! Please sign in.</div>
+                {% endif %}
+                {% if request.args.get('verified') %}
+                <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);color:#6ee7b7;border-radius:10px;padding:10px 14px;font-size:0.83rem;margin-bottom:18px;">✅ Email verified! Your account is ready. Please sign in.</div>
+                {% endif %}
                 <form method="POST">
                     <div class="field">
                         <label>Email Address</label>
@@ -60,6 +66,7 @@
                     </div>
                     <button type="submit" class="btn-login">🔐 Sign In</button>
                 </form>
+                <div class="divider" style="margin-top:14px;"><a href="/recruiter/forgot-password">Forgot password?</a></div>
                 <div class="divider">Don't have an account? <a href="/recruiter/register">Register here</a></div>
                 <div class="divider" style="margin-top:10px;">Are you a candidate? <a href="/candidate/login">Login here</a></div>
             </div>
